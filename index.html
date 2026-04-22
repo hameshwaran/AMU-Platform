@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AMU Monitor - Antimicrobial Usage Monitoring and Management Platform for Livestock Farming">
+  <title>AMU Monitor — Antimicrobial Stewardship Platform</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ========== LOGIN PAGE ========== -->
+<div id="loginPage" class="login-page">
+  <div class="login-bg"></div>
+  <div class="login-card">
+    <div class="logo-icon">🛡️</div>
+    <h1>AMU Monitor</h1>
+    <p class="subtitle">Antimicrobial Stewardship Platform for Livestock</p>
+    <div class="role-selector">
+      <button class="role-btn active" data-role="farmer" onclick="selectRole(this)">🧑‍🌾 Farmer</button>
+      <button class="role-btn" data-role="vet" onclick="selectRole(this)">🩺 Veterinarian</button>
+      <button class="role-btn" data-role="admin" onclick="selectRole(this)">🏛️ Regulator</button>
+    </div>
+    <form onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input class="form-input" type="email" id="loginEmail" value="demo@amumonitor.in" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="loginPass" value="demo1234" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px;">Sign In →</button>
+    </form>
+    <p style="text-align:center;margin-top:16px;font-size:0.75rem;color:var(--text-muted);">Demo credentials pre-filled. Select a role and sign in.</p>
+  </div>
+</div>
+
+<!-- ========== MAIN APP ========== -->
+<div id="appShell" class="app" style="display:none;">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🛡️</div>
+      <div class="logo-text">
+        <h2>AMU Monitor</h2>
+        <span>Stewardship Platform</span>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">
+        <div class="nav-label">Main</div>
+        <a class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')">
+          <span class="icon">📊</span><span class="nav-text">Dashboard</span>
+        </a>
+        <a class="nav-item" data-page="amu-tracking" onclick="navigateTo('amu-tracking')">
+          <span class="icon">💊</span><span class="nav-text">AMU Tracking</span>
+        </a>
+        <a class="nav-item" data-page="prescriptions" onclick="navigateTo('prescriptions')">
+          <span class="icon">📋</span><span class="nav-text">Prescriptions</span>
+        </a>
+        <a class="nav-item" data-page="mrl-compliance" onclick="navigateTo('mrl-compliance')">
+          <span class="icon">✅</span><span class="nav-text">MRL Compliance</span>
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Monitoring</div>
+        <a class="nav-item" data-page="alerts" onclick="navigateTo('alerts')">
+          <span class="icon">🔔</span><span class="nav-text">Alerts</span>
+          <span class="nav-badge" id="alertCount">5</span>
+        </a>
+        <a class="nav-item" data-page="analytics" onclick="navigateTo('analytics')">
+          <span class="icon">📈</span><span class="nav-text">Analytics</span>
+        </a>
+        <a class="nav-item" data-page="blockchain" onclick="navigateTo('blockchain')">
+          <span class="icon">🔗</span><span class="nav-text">Blockchain Logs</span>
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">System</div>
+        <a class="nav-item" data-page="drugs-db" onclick="navigateTo('drugs-db')">
+          <span class="icon">🗃️</span><span class="nav-text">Drug Database</span>
+        </a>
+        <a class="nav-item" data-page="animals" onclick="navigateTo('animals')">
+          <span class="icon">🐄</span><span class="nav-text">Animal Registry</span>
+        </a>
+      </div>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="userAvatar">DR</div>
+      <div class="user-info">
+        <p id="userName">Dr. Rajesh</p>
+        <span id="userRole">Veterinarian</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main">
+    <header class="header">
+      <div class="header-left">
+        <button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSubtitle">Overview of antimicrobial usage and compliance</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon" onclick="navigateTo('alerts')" title="Notifications">🔔<span class="notif-dot"></span></button>
+        <button class="btn-icon" onclick="exportReport()" title="Export Report">📥</button>
+        <button class="btn-icon" onclick="handleLogout()" title="Logout">🚪</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ===== DASHBOARD PAGE ===== -->
+      <div id="page-dashboard" class="page active">
+        <div class="stats-grid">
+          <div class="stat-card animate-in delay-1">
+            <div class="stat-header">
+              <div class="stat-icon purple">💊</div>
+              <span class="stat-change up">↑ 12%</span>
+            </div>
+            <div class="stat-label">Total AMU Records</div>
+            <div class="stat-value" id="statTotalAMU">1,247</div>
+          </div>
+          <div class="stat-card animate-in delay-2">
+            <div class="stat-header">
+              <div class="stat-icon green">✅</div>
+              <span class="stat-change up">↑ 5%</span>
+            </div>
+            <div class="stat-label">Compliant Records</div>
+            <div class="stat-value" id="statCompliant">1,180</div>
+          </div>
+          <div class="stat-card animate-in delay-3">
+            <div class="stat-header">
+              <div class="stat-icon orange">⚠️</div>
+              <span class="stat-change down">↓ 3%</span>
+            </div>
+            <div class="stat-label">Active Alerts</div>
+            <div class="stat-value" id="statAlerts">18</div>
+          </div>
+          <div class="stat-card animate-in delay-4">
+            <div class="stat-header">
+              <div class="stat-icon blue">🐄</div>
+              <span class="stat-change up">↑ 8%</span>
+            </div>
+            <div class="stat-label">Animals Monitored</div>
+            <div class="stat-value" id="statAnimals">3,562</div>
+          </div>
+        </div>
+
+        <div class="grid-2-1">
+          <div class="card">
+            <div class="card-header">
+              <h3>AMU Trends (Last 12 Months)</h3>
+              <button class="btn btn-outline btn-sm" onclick="exportReport()">Export CSV</button>
+            </div>
+            <div class="card-body">
+              <div class="chart-container"><canvas id="chartTrend"></canvas></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Usage by Drug Class</h3></div>
+            <div class="card-body">
+              <div class="chart-container"><canvas id="chartDrugClass"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent AMU Records</h3>
+              <button class="btn btn-primary btn-sm" onclick="navigateTo('amu-tracking')">View All</button>
+            </div>
+            <div class="card-body table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Animal</th><th>Drug</th><th>Status</th></tr></thead>
+                <tbody id="recentAMUTable"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Recent Alerts</h3></div>
+            <div class="card-body" id="recentAlerts" style="padding:0;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== AMU TRACKING PAGE ===== -->
+      <div id="page-amu-tracking" class="page">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <h2 style="font-size:1.1rem;">Antimicrobial Usage Records</h2>
+          <button class="btn btn-primary" onclick="openModal('amuModal')">+ New Record</button>
+        </div>
+        <div class="card">
+          <div class="card-body table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Date</th><th>Animal</th><th>Species</th><th>Drug</th><th>Dosage</th><th>Duration</th><th>Purpose</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="amuFullTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PRESCRIPTIONS PAGE ===== -->
+      <div id="page-prescriptions" class="page">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <h2 style="font-size:1.1rem;">Veterinary Prescriptions</h2>
+          <button class="btn btn-primary" onclick="openModal('rxModal')">+ New Prescription</button>
+        </div>
+        <div class="card">
+          <div class="card-body table-wrap">
+            <table>
+              <thead><tr><th>Rx ID</th><th>Date</th><th>Vet</th><th>Farm</th><th>Drug</th><th>Species</th><th>Animals</th><th>Valid Until</th><th>Status</th></tr></thead>
+              <tbody id="rxTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== MRL COMPLIANCE PAGE ===== -->
+      <div id="page-mrl-compliance" class="page">
+        <div style="margin-bottom:20px;">
+          <h2 style="font-size:1.1rem;margin-bottom:4px;">MRL & Withdrawal Period Compliance</h2>
+          <p style="font-size:0.82rem;color:var(--text-muted);">Track withdrawal periods and safe sale dates for treated animals.</p>
+        </div>
+        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="stat-card">
+            <div class="stat-icon green" style="margin-bottom:8px;">✅</div>
+            <div class="stat-label">Cleared for Sale</div>
+            <div class="stat-value" style="color:var(--success);" id="mrlCleared">42</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange" style="margin-bottom:8px;">⏳</div>
+            <div class="stat-label">In Withdrawal</div>
+            <div class="stat-value" style="color:var(--warning);" id="mrlPending">15</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple" style="margin-bottom:8px;">⚠️</div>
+            <div class="stat-label">Violations</div>
+            <div class="stat-value" style="color:var(--danger);" id="mrlViolations">3</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Withdrawal Status Tracker</h3></div>
+          <div class="card-body table-wrap">
+            <table>
+              <thead><tr><th>Animal</th><th>Drug</th><th>Treatment End</th><th>Withdrawal (days)</th><th>Safe Date</th><th>Days Left</th><th>Status</th></tr></thead>
+              <tbody id="mrlTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ALERTS PAGE ===== -->
+      <div id="page-alerts" class="page">
+        <div style="margin-bottom:20px;">
+          <h2 style="font-size:1.1rem;">Alerts & Notifications</h2>
+        </div>
+        <div class="card">
+          <div class="card-body" id="alertsList" style="padding:0;"></div>
+        </div>
+      </div>
+
+      <!-- ===== ANALYTICS PAGE ===== -->
+      <div id="page-analytics" class="page">
+        <div style="margin-bottom:20px;">
+          <h2 style="font-size:1.1rem;margin-bottom:4px;">Analytics & Insights</h2>
+          <p style="font-size:0.82rem;color:var(--text-muted);">Data-driven insights for antimicrobial stewardship.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3>Usage by Species</h3></div>
+            <div class="card-body"><div class="chart-container"><canvas id="chartSpecies"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Monthly Compliance Rate</h3></div>
+            <div class="card-body"><div class="chart-container"><canvas id="chartCompliance"></canvas></div></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3>Top 10 Drugs Used</h3></div>
+            <div class="card-body"><div class="chart-container"><canvas id="chartTopDrugs"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Regional AMU Heatmap</h3></div>
+            <div class="card-body"><div class="chart-container"><canvas id="chartRegion"></canvas></div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <div class="card-header"><h3>🤖 AI Insights & Recommendations</h3></div>
+          <div class="card-body" id="aiInsights"></div>
+        </div>
+      </div>
+
+      <!-- ===== BLOCKCHAIN PAGE ===== -->
+      <div id="page-blockchain" class="page">
+        <div style="margin-bottom:20px;">
+          <h2 style="font-size:1.1rem;margin-bottom:4px;">Blockchain Traceability Ledger</h2>
+          <p style="font-size:0.82rem;color:var(--text-muted);">Tamper-proof audit trail of all critical transactions.</p>
+        </div>
+        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="stat-card">
+            <div class="stat-icon purple" style="margin-bottom:8px;">🔗</div>
+            <div class="stat-label">Total Blocks</div>
+            <div class="stat-value" id="bcBlocks">248</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green" style="margin-bottom:8px;">✅</div>
+            <div class="stat-label">Verified</div>
+            <div class="stat-value" style="color:var(--success);" id="bcVerified">248</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue" style="margin-bottom:8px;">🕐</div>
+            <div class="stat-label">Last Block</div>
+            <div class="stat-value" style="font-size:1rem;" id="bcLast">2 min ago</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Ledger Entries</h3></div>
+          <div class="card-body" id="blockchainLogs"></div>
+        </div>
+      </div>
+
+      <!-- ===== DRUG DATABASE PAGE ===== -->
+      <div id="page-drugs-db" class="page">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <h2 style="font-size:1.1rem;">Antimicrobial Drug Database</h2>
+          <button class="btn btn-primary btn-sm" onclick="openModal('drugModal')">+ Add Drug</button>
+        </div>
+        <div class="card">
+          <div class="card-body table-wrap">
+            <table>
+              <thead><tr><th>Drug Name</th><th>Class</th><th>Species</th><th>Route</th><th>Withdrawal (Meat)</th><th>Withdrawal (Milk)</th><th>MRL (μg/kg)</th><th>CIA Status</th></tr></thead>
+              <tbody id="drugTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ANIMAL REGISTRY PAGE ===== -->
+      <div id="page-animals" class="page">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <h2 style="font-size:1.1rem;">Animal Registry</h2>
+          <button class="btn btn-primary btn-sm" onclick="openModal('animalModal')">+ Register Animal</button>
+        </div>
+        <div class="card">
+          <div class="card-body table-wrap">
+            <table>
+              <thead><tr><th>Tag ID</th><th>Species</th><th>Breed</th><th>Age</th><th>Farm</th><th>Last Treatment</th><th>Status</th></tr></thead>
+              <tbody id="animalTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ========== MODALS ========== -->
+
+<!-- New AMU Record Modal -->
+<div class="modal-overlay" id="amuModal">
+  <div class="modal">
+    <div class="modal-header"><h3>New AMU Record</h3><button class="modal-close" onclick="closeModal('amuModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Animal Tag ID</label><select class="form-select" id="amuAnimal"><option>IN-MH-0421</option><option>IN-KA-0388</option><option>IN-GJ-0512</option><option>IN-UP-0299</option></select></div>
+        <div class="form-group"><label class="form-label">Species</label><select class="form-select" id="amuSpecies"><option>Cattle</option><option>Buffalo</option><option>Poultry</option><option>Goat</option><option>Swine</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Drug Name</label><select class="form-select" id="amuDrug"><option>Oxytetracycline</option><option>Amoxicillin</option><option>Enrofloxacin</option><option>Gentamicin</option><option>Sulfadiazine</option></select></div>
+        <div class="form-group"><label class="form-label">Dosage (mg/kg)</label><input class="form-input" type="number" id="amuDosage" value="10" step="0.5"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Frequency</label><select class="form-select" id="amuFreq"><option>Once daily</option><option>Twice daily</option><option>Every 48 hours</option><option>Single dose</option></select></div>
+        <div class="form-group"><label class="form-label">Duration (days)</label><input class="form-input" type="number" id="amuDuration" value="5"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Treatment Purpose</label><select class="form-select" id="amuPurpose"><option>Therapeutic</option><option>Metaphylactic</option><option>Prophylactic</option><option>Growth Promotion</option></select></div>
+      <div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="amuNotes" placeholder="Additional notes..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('amuModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addAMURecord()">Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Prescription Modal -->
+<div class="modal-overlay" id="rxModal">
+  <div class="modal">
+    <div class="modal-header"><h3>New Prescription</h3><button class="modal-close" onclick="closeModal('rxModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Veterinarian</label><input class="form-input" id="rxVet" value="Dr. Rajesh Sharma"></div>
+        <div class="form-group"><label class="form-label">Farm</label><select class="form-select" id="rxFarm"><option>Green Valley Farm</option><option>Sunrise Dairy</option><option>Patel Poultry</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Drug</label><select class="form-select" id="rxDrug"><option>Oxytetracycline</option><option>Amoxicillin</option><option>Enrofloxacin</option><option>Gentamicin</option></select></div>
+        <div class="form-group"><label class="form-label">Species</label><select class="form-select" id="rxSpecies"><option>Cattle</option><option>Buffalo</option><option>Poultry</option><option>Goat</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Number of Animals</label><input class="form-input" type="number" id="rxCount" value="3"></div>
+        <div class="form-group"><label class="form-label">Valid Until</label><input class="form-input" type="date" id="rxExpiry"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Instructions</label><textarea class="form-textarea" id="rxNotes" placeholder="Dosage instructions..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('rxModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addPrescription()">Issue Prescription</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
